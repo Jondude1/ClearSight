@@ -1,0 +1,10 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+node_modules/
+glasses/dist/
+*.ehpk
+# CI copies the built glasses app here before building the APK.
+app/src/main/assets/glasses/

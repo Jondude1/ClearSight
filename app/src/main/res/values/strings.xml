@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ClearSight</string>
+    <string name="channel_pairing">Glasses pairing</string>
+    <string name="pair_title">Your glasses want to connect</string>
+    <string name="pair_text">Allow only if you just opened ClearSight on your G2.</string>
+    <string name="pair_allow">Allow</string>
+    <string name="pair_deny">Don\'t allow</string>
+</resources>

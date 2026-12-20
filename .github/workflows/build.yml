@@ -1,0 +1,55 @@
+name: Build and release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: glasses/package-lock.json
+      - name: Glasses app tests and build
+        working-directory: glasses
+        run: |
+          npm ci
+          npm test
+          npm run build
+          npm run pack
+      - name: Put the glasses app inside the phone app
+        run: |
+          mkdir -p app/src/main/assets/glasses
+          cp -r glasses/dist/. app/src/main/assets/glasses/
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+      - name: Unit tests
+        run: gradle testReleaseUnitTest --no-daemon --stacktrace
+      - name: Build
+        run: gradle assembleRelease --no-daemon --stacktrace
+      - name: Name the files
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk ClearSight-v1.0.${{ github.run_number }}.apk
+          cp glasses/ClearSight-glasses.ehpk ClearSight-glasses-v1.0.${{ github.run_number }}.ehpk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: ClearSight v1.0.${{ github.run_number }}
+          body: |
+            Built from ${{ github.sha }}.
+            Phone: open the APK on your phone to install; after that ClearSight updates itself.
+            Glasses: the phone app serves the glasses screens, so they update with it. The .ehpk is only needed for installing through Even Hub.
+          files: |
+            ClearSight-v1.0.${{ github.run_number }}.apk
+            ClearSight-glasses-v1.0.${{ github.run_number }}.ehpk
+          make_latest: true

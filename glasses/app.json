@@ -1,0 +1,16 @@
+{
+  "package_id": "com.jondude.clearsight",
+  "edition": "202601",
+  "name": "ClearSight",
+  "version": "1.0.0",
+  "min_sdk_version": "0.0.16",
+  "entrypoint": "index.html",
+  "permissions": [
+    {
+      "name": "network",
+      "desc": "Talks to the ClearSight app on your own phone to get what matters right now.",
+      "whitelist": ["http://127.0.0.1:8738"]
+    }
+  ],
+  "supported_languages": ["en"]
+}

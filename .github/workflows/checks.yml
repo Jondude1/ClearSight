@@ -1,0 +1,56 @@
+name: Checks
+on:
+  push:
+    branches: ['**', '!main']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: glasses/package-lock.json
+      - name: Glasses app type check, tests, build and package
+        working-directory: glasses
+        run: |
+          npm ci
+          npm run check
+          npm test
+          npm run build
+          npm run pack
+      - name: Put the glasses app inside the phone app
+        run: |
+          mkdir -p app/src/main/assets/glasses
+          cp -r glasses/dist/. app/src/main/assets/glasses/
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+      - name: Unit tests
+        run: gradle testDebugUnitTest --no-daemon --stacktrace
+      - name: Lint
+        run: gradle lintDebug --no-daemon
+      - name: Show every lint issue
+        if: always()
+        run: cat app/build/reports/lint.txt 2>/dev/null || true
+      - name: Build the release APK
+        run: gradle assembleRelease --no-daemon --stacktrace
+      - name: Keep the builds
+        uses: actions/upload-artifact@v4
+        with:
+          name: builds
+          path: |
+            app/build/outputs/apk/release/app-release.apk
+            glasses/ClearSight-glasses.ehpk
