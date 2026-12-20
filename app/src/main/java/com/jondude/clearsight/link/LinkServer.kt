@@ -65,6 +65,8 @@ data class HudState(
  * Even app's web view and answers its questions. Nothing else on the network can reach it, and every
  * data request needs the token you approved when pairing.
  */
+// Only the application context is kept, which lives as long as the app, so it cannot leak an activity.
+@android.annotation.SuppressLint("StaticFieldLeak")
 object LinkServer {
     const val PORT = 8738
     private const val MAX_BODY = 16 * 1024
