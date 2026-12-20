@@ -109,9 +109,9 @@ object Scorer {
         val known = keyed.mapNotNull { k -> brain.weights[k]?.takeIf { it.seen >= 3 }?.let { k to it } }
         val label = { k: String -> brain.labels[k] ?: item.appLabel }
         if (show) {
-            known.maxByOrNull { it.second.w }?.takeIf { it.second.w > 0 }?.let { (k, s) ->
-                return "Shown: you open ${label(k)} ${s.opened} of ${s.seen}"
-            }
+            // Name the person when you open their messages; otherwise the app.
+            (known.lastOrNull { it.second.w > 0 && it.first.startsWith("sender:") } ?: known.maxByOrNull { it.second.w }?.takeIf { it.second.w > 0 })
+                ?.let { (k, s) -> return "Shown: you open ${label(k)} ${s.opened} of ${s.seen}" }
             return when (item.category) {
                 "call" -> "Shown: a call"
                 "alarm" -> "Shown: an alarm"
